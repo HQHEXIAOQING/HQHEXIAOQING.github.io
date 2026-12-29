@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DialogSystem · HeXiaoQing</title>
-<meta name="description" content="DialogSystem 项目文档：编辑器蓝图图表模块。">
+<title>DialogSystem 4.0 · HeXiaoQing</title>
+<meta name="description" content="DialogSystem 插件文档：对话与任务两套资产系统、自定义图表编辑器的实现与用法。">
 <meta name="theme-color" content="#0b0c0f">
 <style>
   :root{
@@ -18,38 +18,55 @@
   }
   a{color:var(--accent);text-decoration:none}
   a:hover{text-decoration:underline}
-  .page{max-width:700px;margin:0 auto;padding:0 24px}
+  .page{max-width:720px;margin:0 auto;padding:0 24px}
+
   header{border-bottom:1px solid var(--line)}
   .bar{display:flex;align-items:center;justify-content:space-between;padding:18px 0;font-size:13.5px;color:var(--dim)}
   .bar a{color:var(--dim)}
   .bar a:hover{color:var(--text);text-decoration:none}
-  article{padding:56px 0 40px}
+
+  article{padding:52px 0 40px}
   .meta{font-size:12.5px;color:var(--dim);letter-spacing:.05em;margin-bottom:14px}
   h1{
     font-family:Georgia,"Times New Roman","Songti SC","Noto Serif SC",serif;
     font-size:clamp(1.7rem,4.6vw,2.4rem);font-weight:400;line-height:1.3;
-    letter-spacing:-.01em;margin-bottom:26px;
+    letter-spacing:-.01em;margin-bottom:20px;
   }
-  h2{font-size:1.15rem;font-weight:650;margin:38px 0 12px;letter-spacing:-.005em}
+  .lead{color:#b9c3d2;font-size:15px;margin-bottom:8px}
+  h2{
+    font-size:1.2rem;font-weight:650;margin:44px 0 14px;letter-spacing:-.005em;
+    padding-top:16px;border-top:1px solid var(--line);
+  }
+  h2:first-of-type{border-top:none;padding-top:0}
+  h3{font-size:1rem;font-weight:600;margin:26px 0 8px;color:#cdd6e3}
   p{color:#c3cbd8;margin-bottom:14px}
   ul,ol{margin:0 0 14px 22px;color:#c3cbd8}
   li{margin-bottom:6px}
   code{
     font-family:ui-monospace,SFMono-Regular,Consolas,"Cascadia Code",monospace;
-    font-size:.88em;background:rgba(255,255,255,.07);padding:2px 5px;border-radius:4px;color:#dbe4f0;
+    font-size:.875em;background:rgba(255,255,255,.07);padding:2px 5px;border-radius:4px;color:#dbe4f0;
   }
   pre{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:9px;padding:16px;overflow-x:auto;margin:0 0 18px}
-  pre code{background:none;padding:0;font-size:13px;line-height:1.7;color:#cbd5e4}
+  pre code{background:none;padding:0;font-size:12.5px;line-height:1.75;color:#cbd5e4}
   blockquote{border-left:2px solid var(--line);padding-left:14px;color:var(--dim);font-size:14px;margin:0 0 16px}
-  .todo{
-    border:1px dashed rgba(110,168,254,.38);border-radius:9px;
-    background:rgba(110,168,254,.05);padding:14px 16px;margin:0 0 18px;
-    font-size:13.5px;color:#9db8dd;
+  .note{
+    border:1px solid rgba(110,168,254,.28);border-radius:9px;
+    background:rgba(110,168,254,.055);padding:14px 16px;margin:0 0 18px;
+    font-size:13.5px;color:#a9c1e0;
   }
+  .note b{color:#cfe0f5}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;margin-bottom:18px}
+  th,td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
+  th{color:var(--dim);font-weight:600;font-size:12.5px;letter-spacing:.04em;white-space:nowrap}
+  td code{font-size:.85em}
   hr{border:none;border-top:1px solid var(--line);margin:34px 0}
-  table{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:18px}
-  th,td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left}
-  th{color:var(--dim);font-weight:600;font-size:12.5px;letter-spacing:.04em}
+  .toc{
+    border:1px solid var(--line);border-radius:10px;padding:16px 20px;margin:0 0 8px;
+    font-size:13.5px;color:var(--dim);line-height:2
+  }
+  .toc b{display:block;color:var(--text);font-size:12px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:6px;font-weight:700}
+  .toc a{color:#a9b6c8}
+  .toc a:hover{color:var(--text);text-decoration:none}
   footer{border-top:1px solid var(--line);padding:22px 0 44px;font-size:12.5px;color:var(--dim)}
 </style>
 </head>
@@ -64,39 +81,348 @@
   </header>
 
   <article>
-    <div class="meta">2026.12.29 · DialogSystem · C++</div>
-    <h1>DialogSystem</h1>
+    <div class="meta">2026.12.29 · DialogSystem_完整版_4.0（纯代码版本）· C++ / UE</div>
+    <h1>DialogSystem：对话与任务系统的插件实现</h1>
 
-    <p>用于在虚幻编辑器中制作与测试蓝图图表的开发模块。这个页面整理它的用途、结构和用法。</p>
+    <p class="lead">一个在虚幻引擎里从零搭出来的对话系统插件。它不只做了「数据结构」，而是把
+      自定义资产、自定义图表编辑器、运行时求值这三层全部手写了一遍——这正是它值得读的地方。</p>
 
-    <div class="todo">
-      草稿：下面标注「待补充」的部分还没有内容，把实际实现和用法填进去即可。整段删除也行。
+    <div class="note">
+      <b>本文的阅读范围：</b>只基于仓库里 <code>DialogSystem_完整版_4.0（纯代码版本）</code> 目录下的源码，
+      共 47 个 C++ 文件（不含缩略图）。同仓库其他 11 个目录（P1 / P2 / P4 / P5 / P7 / 最终版本 / 各 2.0、3.0 版本）未纳入。
+      该目录 <code>Content/</code> 下只有两张资产缩略图，<b>不含演示资产</b>，需要演示效果请看 <code>_蓝图可用_4.0（包含演示）</code>。
     </div>
 
-    <h2>这是什么</h2>
-    <p>DialogSystem 是一个围绕编辑器侧蓝图图表展开的模块，用来搭建和验证图表结构。源码在
-      <a href="https://github.com/HQHEXIAOQING/DialogSystem" target="_blank" rel="noopener">GitHub 仓库</a>。</p>
+    <div class="toc">
+      <b>目录</b>
+      <a href="#what">1. 它解决什么问题</a> ·
+      <a href="#plan">2. 插件结构与依赖</a> ·
+      <a href="#runtime">3. 运行时数据模型</a> ·
+      <a href="#flow">4. 对话的执行流程</a> ·
+      <a href="#register">5. 编辑器侧：资产注册</a> ·
+      <a href="#app">6. 编辑器侧：App 骨架</a> ·
+      <a href="#graph">7. 编辑器侧：图表与节点</a> ·
+      <a href="#sync">8. 双份数据与存盘同步</a> ·
+      <a href="#task">9. 任务系统</a> ·
+      <a href="#extend">10. 扩展点</a> ·
+      <a href="#risk">11. 已知问题</a> ·
+      <a href="#use">12. 怎么用起来</a>
+    </div>
 
-    <h2>模块结构</h2>
-    <div class="todo">待补充：核心类、模块划分、依赖了哪些引擎模块。</div>
+    <h2 id="what">1. 它解决什么问题</h2>
+    <p>游戏里的对话通常不是线性的：一句台词有多个出口，出口要走条件，条件不满足时换另一条分支；
+      对话还会反过来推进任务状态。用纯蓝图做这件事，数据会散在几十个蓝图里，改一句台词要翻半天。</p>
+    <p>这个插件把对话变成一种<b>资产</b>：一个 <code>UDialogAsset</code> 就是一段完整对话，里面存着节点图，
+      在专用编辑器里像连蓝图一样把台词连起来，运行时由代码按图求值。任务则是第二套同构的资产
+      （<code>UTaskAsset</code>），用来做阶段式任务推进。两套东西共用同一套「资产 + 图表编辑器 + 运行时求值」的思路，
+      代码也基本是平行的两份。</p>
+
+    <h2 id="plan">2. 插件结构与依赖</h2>
+    <p><code>DialogSystem.uplugin</code> 里声明了两个模块，这是整个设计的分界线：</p>
+    <table>
+      <tr><th>模块</th><th>类型</th><th>职责</th></tr>
+      <tr><td><code>DialogSystem</code></td><td>Runtime</td><td>资产类、运行时图结构、条件/效果器基类、任务子系统。打包时会被带上</td></tr>
+      <tr><td><code>DialogSystemEditor</code></td><td>Editor</td><td>资产工厂与类型动作、图表编辑器（App / Mode / Tab / Schema / Node）。只在编辑器里编译</td></tr>
+    </table>
+
+    <p>依赖关系写得很克制，运行时模块只用到最基本的东西：</p>
+    <pre><code>// DialogSystem.Build.cs（运行时）
+PublicDependencyModuleNames:  "Core"
+PrivateDependencyModuleNames: "CoreUObject", "Engine", "Slate", "SlateCore", "AIModule"</code></pre>
+
+    <pre><code>// DialogSystemEditor.Build.cs（编辑器）
+PrivateDependencyModuleNames: "CoreUObject", "Engine", "Slate", "SlateCore",
+    "UnrealEd", "DialogSystem", "AssetTools",
+    "PropertyEditor", "ToolMenus", "GraphEditor", "Projects"</code></pre>
+
+    <p>其中 <code>GraphEditor</code> 提供了 <code>SGraphEditor</code>、<code>UEdGraphSchema</code> 那一套，
+      <code>AssetTools</code> 负责把自定义资产接进内容浏览器，<code>PropertyEditor</code> 用来生成右侧属性面板，
+      <code>Projects</code> 是为了拿插件自身的 <code>Content</code> 目录放缩略图。</p>
+
+    <h2 id="runtime">3. 运行时数据模型</h2>
+    <p>数据分四层，从外到里是「资产 → 图 → 节点 → 节点信息」。理解了这个分层，后面所有代码都能对上号：</p>
+    <table>
+      <tr><th>类</th><th>作用</th><th>关键字段</th></tr>
+      <tr><td><code>UDialogAsset</code></td><td>对话资产本体</td><td><code>Radius</code>、<code>CollisionChannel</code>、<code>DialogType</code>（气泡/对话框）、<code>RuntimeDialogGraph</code></td></tr>
+      <tr><td><code>URuntimeDialogGraph</code></td><td>运行时图</td><td><code>Map_NodeIdToNode</code>：<code>FName</code> 节点 Id → 节点</td></tr>
+      <tr><td><code>URuntimeDialogNode</code></td><td>图上的一个节点</td><td><code>DialogNodeType</code>、<code>InputDialogPin</code>、<code>OutputDialogPinArray</code>、<code>DialogNodePosition</code></td></tr>
+      <tr><td><code>URuntimeDialogPin</code></td><td>引脚</td><td><code>DialogPinId</code>(FGuid)、<code>Connection</code>（指向对方引脚）、<code>NodeId</code></td></tr>
+      <tr><td><code>URuntimeDialogNodeInfoBase</code></td><td>节点携带的数据</td><td><code>DialogNodeId</code>、<code>DialogNodeEffectorArray</code>（效果器组）</td></tr>
+    </table>
+
+    <p>「节点信息」是这套设计里最关键的一层：节点只负责<b>拓扑</b>（连到谁），信息对象负责<b>内容</b>（说什么、带什么条件）。
+      这样同一种拓扑节点可以挂不同信息子类，运行时也只需要看信息对象：</p>
+
+    <pre><code>URuntimeDialogNodeInfo       // 普通对话节点：DialogActorId、DialogText、DialogOutPinArray
+URuntimeDialogStartNodeInfo  // 开始节点：空壳
+URuntimeDialogEndNodeInfo    // 结束节点：DialogEndNodeType（结束 / 跳转）、DialogNodeJump</code></pre>
+
+    <p>每个输出引脚对应一份 <code>FDialogOutPinData</code>，里面有引脚标题（显示在图表上）和一组
+      <code>UDialogNodeConditionBase</code>——也就是「走这条路要满足什么条件」。</p>
+
+    <p>至于「谁在说话」，用的是 <code>FName</code> 形式的参与者 ID，默认有两个保留名，在构造函数里就先占好位：</p>
+    <pre><code>Map_NameIDToParticipant.Add("OwningActor", nullptr);
+Map_NameIDToParticipant.Add("PlayerActor", nullptr);</code></pre>
+
+    <h2 id="flow">4. 对话的执行流程</h2>
+    <p>运行时的入口是四个函数，调用顺序不能乱：</p>
+
+    <h3>① <code>DialogAssetInit(Owning, PlayerActor)</code>：准备参与者</h3>
+    <p>先以 <code>Owning</code> 为中心做一次球形 <code>SweepMultiByChannel</code>（半径 <code>Radius</code>，通道 <code>CollisionChannel</code>），
+      把扫到的 Actor 逐个丢给每个参与者位的条件组去判定。第一个通过条件的 Actor 会被绑定到该参与者 ID 上，
+      然后把这个 ID 从待匹配表里移除——所以<b>一个参与者位只会被一个 Actor 占用</b>，靠前的命中者优先。</p>
+    <p>参与者都排好之后，再跑资产级条件（<code>DialogAssetConditionArray</code>），任何一条不通过就整体返回 <code>false</code>，
+      表示这段对话当前不可用。</p>
+
+    <h3>② <code>GetDialogNodeFromFirst(Info)</code>：找到第一句</h3>
+    <p>开始节点的 Id 是硬编码的字符串 <code>"0"</code>：</p>
+    <pre><code>URuntimeDialogNode* StartDialogNode = Cast&lt;URuntimeDialogNode&gt;(RuntimeDialogGraph->Map_NodeIdToNode["0"]);
+URuntimeDialogNode* DialogNode = RuntimeDialogGraph->Map_NodeIdToNode[
+    StartDialogNode->OutputDialogPinArray[0]->Connection->NodeId];</code></pre>
+    <p>注意它同时把这个引脚的经过次数 +1，写进 <code>Map_PinIDToPinNum</code>——后面跳转回同一段对话时，
+      这个计数就是「第几次来」的依据。</p>
+
+    <h3>③ <code>GetOutputPinFromDialogNode(...)</code>：算出当前有哪几个出口</h3>
+    <p>这个函数的逻辑值得单独说，因为它决定了 UI 上是一次性列出所有选项、还是自动往下走：</p>
     <ul>
-      <li>运行时模块：<code>—</code></li>
-      <li>编辑器模块：<code>—</code></li>
-      <li>关键类型：<code>—</code></li>
+      <li>遍历所有输出引脚，对每个引脚先检查条件组，全部通过才算「可用」</li>
+      <li>若下一个节点是<b>结束节点</b> → 直接收进结果</li>
+      <li>若下一个节点是<b>对话节点</b>且说话人是 <code>PlayerActor</code> → 收进结果，并把 <code>IsPlayerOption</code> 置真（意味着要等玩家选）</li>
+      <li>若下一个节点是<b>非玩家</b>的对话节点 → 清空已有结果，只留这一条并 <b>立刻 return</b>（意味着这是自动接话，不需要玩家操作）</li>
+    </ul>
+    <p>换句话说，它把「NPC 自己接话」和「等玩家选」两种情况在返回时就区分开了，UI 层不需要再判断。</p>
+
+    <h3>④ <code>DialogNodeInit(Node, Pin)</code>：触发效果器</h3>
+    <p>节点类型决定效果器用在谁身上：开始/结束节点用 <code>PlayerActor</code>；对话/跳转节点则用该节点的
+      <code>DialogActorId</code> 对应的参与者。效果器本身是 <code>UDialogNodeEffectorBase</code> 的子类，
+      可以在蓝图里重载 <code>BlueprintDialogNodeEffectorPlay</code>——这就是「说这句话时播个音效 / 加个 buff」的挂载点。</p>
+
+    <h2 id="register">5. 编辑器侧：资产注册</h2>
+    <p>让自定义资产出现在内容浏览器右键菜单里，需要在模块启动时做四件事，都在
+      <code>FDialogSystemEditorModule::StartupModule()</code> 里：</p>
+
+    <ol>
+      <li><b>注册资产分类</b>：<code>AssetTool.RegisterAdvancedAssetCategory("DialogSystem", "对话任务系统")</code></li>
+      <li><b>注册类型动作</b>：<code>DialogAssetAction</code> 和 <code>TaskAssetAction</code>，双击资产时由它们打开编辑器</li>
+      <li><b>注册引脚与节点工厂</b>：<code>FEdGraphUtilities::RegisterVisualPinFactory / RegisterVisualNodeFactory</code>，
+        让图表里出现自定义的引脚外观和节点样式</li>
+      <li><b>注册缩略图</b>：用 <code>IPluginManager</code> 拿到插件自身的 <code>Content</code> 目录，
+        塞两个 <code>FSlateImageBrush</code> 到 <code>ClassThumbnail.DialogAsset</code> 这类固定名字下</li>
+    </ol>
+
+    <p>资产工厂里有一个细节：它不是直接造 <code>UDialogAsset</code>，而是先弹一个类选择器让用户挑子类。</p>
+    <pre><code>// UDialogAssetFactory::ConfigureProperties()
+Filter->DisallowedClassFlags = CLASS_Abstract | CLASS_Deprecated | CLASS_NewerVersionExists | CLASS_HideDropDown;
+Filter->AllowedChildrenOfClasses.Add(UDialogAsset::StaticClass());
+SClassPickerDialog::PickClass(TitleText, Options, ChosenClass, UDialogAsset::StaticClass());</code></pre>
+
+    <p>过滤逻辑写在一个自定义的 <code>FAssetClassParentFilter : IClassViewerFilter</code> 里，
+      除了排除抽象/弃用类，还能通过 <code>bDisallowBlueprintBase</code> 屏蔽蓝图的父类。
+      选完的结果存进 <code>GenericGraphClass</code>，创建时用 <code>NewObject&lt;UDialogAsset&gt;(InParent, GenericGraphClass, ...)</code> 实例化。
+      <b>这是给「一个对话资产多种类型」留的口子</b>：比如普通对话和过场对话可以各写一个子类。</p>
+
+    <h2 id="app">6. 编辑器侧：App 骨架</h2>
+    <p>编辑器不是一个 <code>SCompoundWidget</code> 硬拼出来的窗口，而是走的
+      <b>FWorkflowCentricApplication → FApplicationMode → FWorkflowTabFactory</b> 这套官方骨架。
+      三层各自只做一件事：</p>
+
+    <table>
+      <tr><th>层</th><th>类</th><th>做什么</th></tr>
+      <tr><td>App</td><td><code>DialogSystemApp</code></td><td>持有工作资产与工作图表，负责初始化、双向同步、关闭清理</td></tr>
+      <tr><td>Mode</td><td><code>DialogSystemAppMode</code></td><td>注册两个 Tab、定义布局比例（左 0.75 图表 / 右 0.25 属性）</td></tr>
+      <tr><td>Tab</td><td><code>DialogSystemPrimaryTab</code>、<code>DialogSystemPropertiesTab</code></td><td>分别造出 <code>SGraphEditor</code> 和 <code>IDetailsView</code></td></tr>
+    </table>
+
+    <p>初始化顺序在 <code>InitEditor</code> 里：先建空图表（<code>FBlueprintEditorUtils::CreateNewGraph</code>，Schema 指定为
+      <code>UDialogGraphSchema</code>），再 <code>InitAssetEditor</code> 建外壳，然后
+      <code>AddApplicationMode</code> + <code>SetCurrentMode</code>，最后把资产里的运行时图铺回编辑器。</p>
+
+    <p>两个 Tab 之间有隐式耦合：<code>DialogSystemPrimaryTab</code> 造出 <code>SGraphEditor</code> 后调用
+      <code>App-&gt;SetWorkingGraphEditor(...)</code> 把引用交回 App；<code>DialogSystemPropertiesTab</code> 造出两个
+      <code>IDetailsView</code>（一个给资产本身，一个给选中的节点），把后者交给 <code>App-&gt;SetWorkingDetailsView(...)</code>。
+      <b>App 不自己造控件，只当托管者</b>——这是这套骨架的规矩，也是它比手搭窗口更容易维护的原因。</p>
+
+    <p>选中节点时，App 会把该节点背后的「节点信息对象」塞进右侧属性面板，所以右边改的其实是资产数据，不是编辑器临时对象：</p>
+    <pre><code>void DialogSystemApp::OnGraphNodeSelectionChanged(const FGraphPanelSelectionSet&amp; Selections)
+{
+    for (UObject* Obj : Selections) {
+        UDialogGraphNodeBase* DialogNode = Cast&lt;UDialogGraphNodeBase&gt;(Obj);
+        if (DialogNode &amp;&amp; DialogNode-&gt;GetRuntimeNodeInfoBase()) {
+            _WorkingDetailsView-&gt;SetObject(DialogNode-&gt;GetRuntimeNodeInfoBase());
+            return;
+        }
+    }
+    _WorkingDetailsView-&gt;SetObject(nullptr);
+}</code></pre>
+
+    <h2 id="graph">7. 编辑器侧：图表与节点</h2>
+
+    <h3>Schema：右键菜单、默认节点、连线规则</h3>
+    <p><code>UDialogGraphSchema</code> 三件事各一个函数：</p>
+    <ul>
+      <li><code>GetGraphContextActions</code>：往右键菜单塞「创建对话节点 / 创建跳转节点 / 创建结束节点」，归在「对话节点组」下</li>
+      <li><code>CreateDefaultNodesForGraph</code>：新图自动放一个开始节点在 (0,0)，并调 <code>InitNodeInfo</code> 给它分配 Id</li>
+      <li><code>CanCreateConnection</code>：方向相同直接拒绝；方向不同时返回 <code>CONNECT_RESPONSE_BREAK_OTHERS_A/B</code>——也就是<b>一个引脚只允许一条连线</b></li>
+    </ul>
+    <div class="note">
+      <b>代码里还留着一条注释掉的规则：</b>禁止「自己连自己」。目前是允许的，注释写的是「之后修改可以取消下方的注释」。
+      如果你要改成严格的有向图，取消那两行注释即可。
+    </div>
+
+    <h3>节点：引脚可动态增删</h3>
+    <p>对话节点的输出引脚不是固定的，而是跟着「选项数组」走。右键节点有「添加引脚 / 移除引脚」，
+      本质是改 <code>DialogNodeInfo-&gt;DialogOutPinArray</code>，然后调 <code>SysncPinsWithResponses()</code> 把图表引脚数量对齐：</p>
+    <pre><code>int NumGraphNodePins = Pins.Num() - 1;            // 去掉输入引脚
+int NumInfoPins      = DialogNodeInfo-&gt;DialogOutPinArray.Num();
+while (NumGraphNodePins &gt; NumInfoPins) { RemovePinAt(NumGraphNodePins - 1, EGPD_Output); ... }
+while (NumInfoPins &gt; NumGraphNodePins) { CreateDialogPin(EGPD_Output, ...); ... }</code></pre>
+    <p>引脚的名字也直接取自数据里的 <code>DialogNodeTitle</code>，所以改选项标题，图表上立刻能看到。</p>
+
+    <h3>视觉替换：自定义引脚与节点外观</h3>
+    <p>两个工厂负责把默认外观换掉：</p>
+    <ul>
+      <li><code>FCustomPinFactroy</code>：只要引脚的 <code>PinType.PinSubCategory</code> 是 <code>"DialogPin"</code> 或 <code>"TaskPin"</code>，就换成自定义的绿色引脚</li>
+      <li><code>FDialogNodeFactroy</code>：把 <code>UDialogGraphNode</code> 换成 <code>SDialogNode</code></li>
+    </ul>
+    <p><code>SDialogNode</code> 里最有意思的一段是它重写了 <code>CreateNodeContentArea</code>，在节点中间放了一个
+      <code>SMultiLineEditableText</code>——<b>可以直接在图表节点上编辑台词</b>，输入变化写回
+      <code>DialogNodeInfo-&gt;DialogText</code>。这比「选中节点→去右边属性面板改」快得多，是这类编辑器里少见的顺手设计。</p>
+
+    <h2 id="sync">8. 双份数据与存盘同步</h2>
+    <p>这套实现有一个很容易忽略的决定：<b>编辑器用 <code>UEdGraph</code>，运行时用 <code>URuntimeDialogGraph</code>，两份数据并存</b>，
+      靠两个方向函数互相翻译。</p>
+
+    <table>
+      <tr><th>时机</th><th>函数</th><th>方向</th></tr>
+      <tr><td>打开资产</td><td><code>UpdateDialogAssetToDialogGraph()</code></td><td>运行时图 → 编辑器图（按 <code>DialogNodeType</code> 造对应节点类，回填 PinId 与连线）</td></tr>
+      <tr><td>保存资产</td><td><code>UpdateDialogGraphToDialogAsset()</code></td><td>编辑器图 → 运行时图（新建 <code>URuntimeDialogGraph</code>，按引脚 <code>FGuid</code> 建立 Connection）</td></tr>
+    </table>
+
+    <p>保存时机不是靠重写 <code>PostEditChangeProperty</code>，而是用了一个更巧的办法——资产自己暴露一个存盘回调：</p>
+    <pre><code>// 打开时挂上
+_WorkingAsset-&gt;SetPreSaveListener([this]() { UpdateDialogGraphToDialogAsset(); });
+
+// 资产侧
+void UDialogAsset::PreSave(FObjectPreSaveContext SaveContext)
+{
+    if (_OnPreSaveListener) { _OnPreSaveListener(); }
+    Super::PreSave(SaveContext);
+}
+// 关闭时摘掉
+_WorkingAsset-&gt;SetPreSaveListener(nullptr);</code></pre>
+
+    <p>这样不管你是 Ctrl+S 还是关编辑器时自动保存，只要经过 <code>PreSave</code>，运行时图一定是新的。
+      <b>代价</b>是每次保存都 <code>NewObject</code> 一整套节点与引脚对象，旧对象靠 GC 回收——
+      数据一致性比性能优先，在编辑器场景下这个取舍是合理的。</p>
+
+    <h2 id="task">9. 任务系统</h2>
+    <p>任务侧是对话侧的平行实现，<code>UTaskAsset</code> / <code>URuntimeTaskGraph</code> / <code>UTaskGraphSchema</code> /
+      <code>TaskSystemApp</code> 一一对应。但运行模型不同：对话是<b>逐句求值</b>，任务是<b>阶段状态机</b>。</p>
+
+    <table>
+      <tr><th>概念</th><th>类</th><th>说明</th></tr>
+      <tr><td>当前阶段</td><td><code>TaskCurrentId</code></td><td>一个 <code>FName</code>，指向当前所在的节点</td></tr>
+      <tr><td>阶段切换</td><td><code>SettingCurrent(Id)</code></td><td>进新节点时触发效果器；结束节点则回调 <code>HQTaskSystem-&gt;TaskEnd</code></td></tr>
+      <tr><td>分段任务</td><td><code>USecondaryTaskBase</code></td><td>一个任务节点下可挂多段子目标，各自有解锁条件与达成条件</td></tr>
+      <tr><td>结果类型</td><td><code>ETaskResultType</code></td><td><code>None</code> / <code>TaskSuccessful</code> / <code>TaskFinish</code></td></tr>
+      <tr><td>管理入口</td><td><code>UHQTaskSystem</code></td><td>继承 <code>UGameInstanceSubsystem</code>，全局一份，管所有在跑的任务</td></tr>
+    </table>
+
+    <p>每帧（或由外部驱动）调 <code>UpdateTaskState()</code>，它做两件事：</p>
+    <ol>
+      <li><b>推进分段任务</b>：没触发的检查解锁条件，触发的检查达成条件；有结果就通知
+        <code>TaskAssetObjectInfoBase-&gt;TaskSecondaryChanged(...)</code></li>
+      <li><b>推进节点</b>：遍历当前节点的输出引脚，第一个条件全通过的引脚就是下一个节点，
+        调 <code>SettingCurrent(下一个 Id)</code>，然后 <code>break</code>——<b>一次只走一步</b></li>
+    </ol>
+
+    <p>任务的「数据」被单独抽成了 <code>UTaskAssetObjectInfoBase</code>：它持有变量表、
+      提供 <code>GetBoolFromNameId</code> / <code>SetVectorFromNameId</code> 这类按名字读写的方法，
+      并且留了三个蓝图事件（初始化 / 阶段变化 / 结束）。<b>这意味着业务逻辑不用改插件源码</b>——
+      继承它、在蓝图里实现回调就够了。</p>
+
+    <p>对外则是子系统加委托：</p>
+    <pre><code>UHQTaskSystem::AddTask(UTaskAsset*, AActor* TaskSourceActor)
+UHQTaskSystem::UpdateTask(FName TaskId)
+UHQTaskSystem::GetTaskCurrentUIShowInfo(TaskId, ...)   // UI 直接问它要显示文本
+OnTaskAdd / OnTaskRemove / OnTaskUpdate               // 三个动态多播委托</code></pre>
+
+    <p>UI 层不需要知道任务内部结构，订阅委托 + 调 <code>GetTaskCurrentUIShowInfo</code> 就能把任务栏画出来。</p>
+
+    <h2 id="extend">10. 扩展点</h2>
+    <p>不写引擎代码、只靠继承和配置就能扩展的地方有这几处：</p>
+    <table>
+      <tr><th>想做什么</th><th>怎么做</th></tr>
+      <tr><td>加一种条件</td><td>继承 <code>UDialogAssetConditionBase</code> / <code>UParticipantConditionBase</code> / <code>UDialogNodeConditionBase</code>，在蓝图里实现对应事件</td></tr>
+      <tr><td>加一种节点效果</td><td>继承 <code>UDialogNodeEffectorBase</code>，实现 <code>BlueprintDialogNodeEffectorPlay</code></td></tr>
+      <tr><td>加一种任务效果 / 条件</td><td>同理走 <code>UTaskEffectorBase</code>、<code>UTaskPinUseConditionBase</code>、<code>USecondaryTaskConditionBase</code>、<code>USecondaryTaskAchievedConditionBase</code></td></tr>
+      <tr><td>自定义资产类型</td><td>继承 <code>UDialogAsset</code> 或 <code>UTaskAsset</code>，创建资产时在类选择器里挑自己的子类</td></tr>
+      <tr><td>自定义任务数据</td><td>继承 <code>UTaskAssetObjectInfoBase</code>，在 <code>TaskAssetObjectInfoBaseClass</code> 里指定</td></tr>
+      <tr><td>加一种节点</td><td>需要三处同改：<code>EDialogNodeType</code> 加枚举、编辑器建对应 <code>UDialogGraphNodeBase</code> 子类、Schema 的右键菜单加一项</td></tr>
+    </table>
+
+    <p>所有条件/效果器基类都有一个共同写法：虚函数里默认调 <code>BlueprintXxx()</code>，
+      而那个函数是 <code>BlueprintImplementableEvent</code>。<b>所以纯蓝图用法和 C++ 用法是同一套接口</b>，
+      这也是「_蓝图可用」版本能直接复用代码的原因。</p>
+
+    <h2 id="risk">11. 已知问题</h2>
+    <p>下面这些是读代码时看到的、可能在实际使用中咬人的地方。按严重程度排：</p>
+
+    <h3>运行时</h3>
+    <ul>
+      <li><b>未连线的引脚会空指针</b>：<code>GetOutputPinFromDialogNode</code> 里直接写了
+        <code>OutPinArray[OutPinNum]-&gt;Connection-&gt;NodeId</code>，没有判 <code>Connection</code> 是否为空。
+        图表里留一个没连的输出引脚，运行时就会崩</li>
+      <li><b>参与者表取值不判空</b>：<code>DialogNodeInit</code> 里 <code>Map_NameIDToParticipant["PlayerActor"]</code>
+        用的是 <code>TMap</code> 的 <code>operator[]</code>，若初始化时没传 <code>PlayerActor</code>，这里会插入空值并继续传下去</li>
+      <li><b>硬编码 Id</b>：对话开始节点固定为 <code>"0"</code>，任务开始节点固定为 <code>"StartNode"</code>，
+        参与者固定 <code>"OwningActor"</code> / <code>"PlayerActor"</code>。改起来要动多处</li>
     </ul>
 
-    <h2>怎么用</h2>
-    <div class="todo">待补充：如何在项目里引用、插件开关、入口菜单在哪。</div>
-    <pre><code>// 待补充：最小可运行示例
-</code></pre>
+    <h3>编辑器</h3>
+    <ul>
+      <li><b>输入引脚的连线不回填</b>：<code>UpdateDialogAssetToDialogGraph</code> 里创建输入引脚时没有恢复 <code>LinkedTo</code>，
+        代码里留着 TODO。目前靠输出侧重建连线来兜住，但如果以后有节点只有输入没有输出，连线会丢</li>
+      <li><b>编辑器图表没有 UPROPERTY 持有</b>：<code>_WorkingGraph</code> 是裸指针成员，虽然 Outer 指向资产，
+        但资产侧没有对应的 <code>UPROPERTY</code> 引用，理论上存在被 GC 的风险。实际使用中因为编辑器一直在引用它而没出事</li>
+      <li><b>可自连</b>：Schema 里禁止自连的规则被注释掉了，现在可以把一个节点接到自己身上，
+        运行时会在 <code>GetDialogNodeFromFirst</code> 这类地方绕不出来</li>
+    </ul>
 
-    <h2>实现要点</h2>
-    <div class="todo">待补充：图表节点怎么注册、数据怎么序列化、有哪些踩过的坑。</div>
+    <h3>命名与声明的小问题</h3>
+    <ul>
+      <li><code>EDialogEndNodeType</code> 用了 <code>UENUM(Blueprintable)</code>，枚举应该用 <code>BlueprintType</code></li>
+      <li><code>ETaskResultType::TaskFinish</code> 的显示名是「失败」，代码里叫 Finish、界面显示失败，读的时候容易混</li>
+      <li><code>URuntimeTaskNode</code> 里的字段名是 <code>RuntimeDialogNodeInfoBase</code>，从对话侧复制过来没改名</li>
+      <li><code>SysncPinsWithResponses</code>（少个 h）、<code>FCustomPinFactroy</code>（少个 a）这类拼写错误散落在多个文件</li>
+    </ul>
 
-    <h2>已知限制</h2>
-    <blockquote>待补充：不支持的场景、性能上的注意点。</blockquote>
+    <blockquote>
+      以上只描述「代码现在是什么样」，不代表作者没注意到——有几处注释里明确写了 TODO 和后续计划。
+      真正动这里的逻辑前，建议先跑一遍最小对话验证。
+    </blockquote>
+
+    <h2 id="use">12. 怎么用起来</h2>
+    <ol>
+      <li>把 <code>DialogSystem_完整版_4.0（纯代码版本）</code> 整个目录拷到项目的 <code>Plugins/</code> 下，重命名成 <code>DialogSystem</code></li>
+      <li>重新生成工程文件，编译；插件会在编辑器里自动启用（<code>uplugin</code> 里两个模块都是 <code>LoadingPhase: Default</code>）</li>
+      <li>内容浏览器右键 →「对话任务系统」分类 → 创建对话资产 / 任务资产，会先弹类选择器</li>
+      <li>双击打开，左边连对话、右边改属性；节点中间可以直接敲台词</li>
+      <li>运行时：<code>DialogAssetInit</code> 判断可用性 → <code>GetDialogNodeFromFirst</code> 拿第一句 →
+        <code>GetOutputPinFromDialogNode</code> 拿选项 → 玩家选完调 <code>DialogNodeInit</code> 走下一步</li>
+      <li>任务：<code>UHQTaskSystem</code> 是 <code>GameInstanceSubsystem</code>，用 <code>AddTask</code> 挂上，
+        订阅 <code>OnTaskUpdate</code> 刷新 UI</li>
+    </ol>
+
+    <div class="note">
+      <b>没验证的部分：</b>本页内容全部来自静态阅读源码，<b>没有实际编译和运行过</b>这个版本（仓库里的 353 MB 大部分是
+      各版本工程的 <code>uasset</code> 与编译中间产物，本机也没有对应版本的引擎）。
+      文中「怎么用起来」是按代码推断的常规流程，如果和你的实际操作有出入，以实际情况为准。
+    </div>
 
     <hr>
+    <p>源码：<a href="https://github.com/HQHEXIAOQING/DialogSystem" target="_blank" rel="noopener">github.com/HQHEXIAOQING/DialogSystem</a>
+      · 相关视频：<a href="https://space.bilibili.com/287273511" target="_blank" rel="noopener">B站主页</a></p>
     <p>返回 <a href="../index.html#docs">文档列表</a>。</p>
   </article>
 
