@@ -8,9 +8,16 @@
 
 ```
 .
-├── index.html    # 整站页面（HTML/CSS/JS 全部内联，单文件）
-├── .nojekyll     # 跳过 Jekyll 处理，按静态文件原样发布
-└── README.md
+├── index.html               # 首页（HTML/CSS/JS 全部内联，单文件）
+├── .nojekyll                # 跳过 Jekyll 处理，按静态文件原样发布
+├── README.md
+├── docs/
+│   ├── template.html        # 文档页模板，复制它开始写
+│   ├── dialog-system.html   # DialogSystem 项目文档
+│   └── traveling-alone.html # TravelingAlone 项目文档
+└── skills/
+    └── hexiaoqing-site/     # 维护本站的 Skill（给 AI 用）
+        └── SKILL.md
 ```
 
 ## 怎么加一条记录
@@ -38,7 +45,7 @@ var POSTS = [
 
 ```js
 var DOCS = [
-  { name: 'DialogSystem', desc: '编辑器蓝图图表模块的使用与实现说明。', url: 'docs/dialog-system.html', tags: ['C++', 'UE5', '编辑器'] },
+  { name: 'DialogSystem', desc: '对话与任务两套资产系统，从运行时求值到自定义图表编辑器的完整实现。', url: 'docs/dialog-system.html', tags: ['C++', 'UE5', '编辑器', '蓝图', '对话系统'] },
 ];
 ```
 
@@ -68,3 +75,11 @@ git add .
 git commit -m "新增记录"
 git push
 ```
+
+## 给 AI 用：维护 Skill
+
+`skills/hexiaoqing-site/SKILL.md` 是本站的维护说明，写给 AI 读的：设计规范（配色、字号、组件）、
+文档页骨架、`DOCS`/`POSTS` 索引机制、提交与上线验证命令、常见错误对照表都在里面。
+
+让另一个 AI 接手改站时，把 `skills/hexiaoqing-site/` 整个目录放进它的 skills 目录即可，
+不需要再口述任何要求。
