@@ -141,14 +141,7 @@
     <!-- 记录 -->
     <section id="posts">
       <div class="label">Records</div>
-
-      <a class="post" href="#">
-        <div class="post-date">2026.12.29</div>
-        <h2>站点开张</h2>
-        <p>用 GitHub Pages 给自己搭了个地方，以后把开发过程和一些想法往这里放。</p>
-      </a>
-
-      <p class="empty">更多记录会陆续放上来。</p>
+      <div id="postList"></div>
     </section>
 
     <!-- 链接 -->
@@ -217,6 +210,50 @@
     });
   })();
 
+  // ===== 记录列表 =====
+  // 新增一条：往 POSTS 里加对象，越靠前越新。
+  //   date  日期文字
+  //   title 标题
+  //   desc  一句摘要
+  //   url   链接，站内锚点或文章页，没有就写 '#'
+  var POSTS = [
+    { date: '2026.12.29', title: '站点开张', desc: '用 GitHub Pages 给自己搭了个地方，以后把开发过程和一些想法往这里放。', url: '#' },
+  ];
+
+  (function () {
+    var box = document.getElementById('postList');
+    if (!box) return;
+
+    if (!POSTS.length) {
+      var e = document.createElement('p');
+      e.className = 'empty';
+      e.textContent = '还没有记录。';
+      box.appendChild(e);
+      return;
+    }
+
+    POSTS.forEach(function (p) {
+      var a = document.createElement('a');
+      a.className = 'post';
+      a.href = p.url || '#';
+
+      var d = document.createElement('div');
+      d.className = 'post-date';
+      d.textContent = p.date;
+
+      var h = document.createElement('h2');
+      h.textContent = p.title;
+
+      var t = document.createElement('p');
+      t.textContent = p.desc;
+
+      a.appendChild(d);
+      a.appendChild(h);
+      a.appendChild(t);
+      box.appendChild(a);
+    });
+  })();
+
   // ===== 项目文档索引 =====
   // 新增一条：往 DOCS 里加一个对象即可，不用改 HTML。
   //   name  显示名
@@ -224,6 +261,8 @@
   //   url   文档页路径，把页面放进 docs/ 目录后写 'docs/xxx.html'
   //   tags  可选，只用来辅助搜索
   var DOCS = [
+    { name: 'DialogSystem', desc: '编辑器蓝图图表模块：用途、结构与用法。', url: 'docs/dialog-system.html', tags: ['C++', 'UE5', '编辑器', '蓝图'] },
+    { name: 'TravelingAlone', desc: '《孤独旅行》个人游戏项目：玩法、系统与开发进度。', url: 'docs/traveling-alone.html', tags: ['C++', '游戏', '开发记录'] },
     // { name: '示例：文档模板', desc: '复制这个页面开始写新文档。', url: 'docs/template.html', tags: ['模板'] },
   ];
 
