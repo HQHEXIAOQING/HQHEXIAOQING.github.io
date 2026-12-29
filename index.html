@@ -85,6 +85,35 @@
   .copy:hover{color:var(--text);border-color:rgba(255,255,255,.26);background:rgba(255,255,255,.09)}
   .copy.done{color:#4ade80;border-color:rgba(74,222,128,.42);background:rgba(74,222,128,.08)}
 
+  /* 留言板 */
+  .gb-form{display:flex;flex-direction:column;gap:10px;margin-bottom:30px}
+  .gb-input{
+    width:100%;font-family:inherit;font-size:14.5px;color:var(--text);
+    background:rgba(255,255,255,.035);border:1px solid var(--line);
+    border-radius:9px;padding:11px 13px;outline:none;
+    transition:border-color .18s ease,background .18s ease;
+  }
+  .gb-input::placeholder{color:#5f6879}
+  .gb-input:focus{border-color:rgba(110,168,254,.55);background:rgba(255,255,255,.055)}
+  .gb-textarea{resize:vertical;min-height:78px;line-height:1.7}
+  .gb-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .gb-hint{font-size:12px;color:#5f6879;line-height:1.55;flex:1;min-width:190px}
+  .gb-submit{
+    font-family:inherit;font-size:14px;font-weight:550;color:#0b0c0f;
+    background:var(--text);border:none;border-radius:9px;padding:9px 22px;cursor:pointer;
+    transition:opacity .18s ease,transform .12s ease;
+  }
+  .gb-submit:hover{opacity:.82}
+  .gb-submit:active{transform:scale(.98)}
+  .gb-count{font-size:12.5px;color:var(--dim);margin-bottom:10px;letter-spacing:.03em}
+  .gb-item{padding:16px 0;border-bottom:1px solid var(--line)}
+  .gb-item:last-child{border-bottom:none;padding-bottom:0}
+  .gb-meta{display:flex;align-items:baseline;gap:9px;margin-bottom:5px}
+  .gb-name{font-size:13.5px;font-weight:600;color:var(--text)}
+  .gb-time{font-size:12px;color:#5f6879;font-variant-numeric:tabular-nums}
+  .gb-body{font-size:14.5px;color:#c9d1de;line-height:1.75;white-space:pre-wrap;word-break:break-word}
+  .gb-empty{font-size:13.5px;color:var(--dim)}
+
   footer{border-top:1px solid var(--line);padding:24px 0 40px;font-size:12.5px;color:var(--dim)}
   footer a:hover{color:var(--text)}
 </style>
@@ -97,6 +126,7 @@
       <a class="me" href="#top">HeXiaoQing</a>
       <nav>
         <a href="#posts">记录</a>
+        <a href="#guestbook">留言</a>
         <a href="#links">链接</a>
         <a href="https://space.bilibili.com/287273511" target="_blank" rel="noopener">B站 ↗</a>
       </nav>
@@ -121,6 +151,22 @@
       </a>
 
       <p class="empty">更多记录会陆续放上来。</p>
+    </section>
+
+    <!-- 留言 -->
+    <section id="guestbook">
+      <div class="label">Guestbook</div>
+
+      <form class="gb-form" id="gbForm" autocomplete="off">
+        <input class="gb-input" id="gbName" type="text" maxlength="20" placeholder="你的昵称（可留空）">
+        <textarea class="gb-input gb-textarea" id="gbText" maxlength="300" rows="3" placeholder="说点什么…"></textarea>
+        <div class="gb-actions">
+          <span class="gb-hint" id="gbHint">当前为本地模式：留言保存在你自己的浏览器里，只在本机可见。</span>
+          <button class="gb-submit" type="submit">发布</button>
+        </div>
+      </form>
+
+      <div class="gb-list" id="gbList"></div>
     </section>
 
     <!-- 链接 -->
@@ -187,6 +233,97 @@
         fallbackCopy();
       }
     });
+  })();
+
+  // 留言板
+  // 说明：静态站点没有数据库，这里先用 localStorage 存。
+  // 接入在线存储时，只需要替换 load() / save() 两个函数，
+  // 其余渲染与提交逻辑不用动。
+  (function () {
+    var KEY = 'hxq.guestbook.v1';
+    var form = document.getElementById('gbForm');
+    var nameEl = document.getElementById('gbName');
+    var textEl = document.getElementById('gbText');
+    var listEl = document.getElementById('gbList');
+
+    function load() {
+      try { return JSON.parse(localStorage.getItem(KEY)) || []; }
+      catch (e) { return []; }
+    }
+
+    function save(items) {
+      try { localStorage.setItem(KEY, JSON.stringify(items)); }
+      catch (e) { console.warn('留言保存失败', e); }
+    }
+
+    function pad(n) { return n < 10 ? '0' + n : '' + n; }
+
+    function fmtTime(ts) {
+      var d = new Date(ts);
+      return d.getFullYear() + '.' + pad(d.getMonth() + 1) + '.' + pad(d.getDate()) +
+             ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+    }
+
+    function render() {
+      var items = load();
+      listEl.textContent = '';
+
+      if (!items.length) {
+        var e = document.createElement('p');
+        e.className = 'gb-empty';
+        e.textContent = '还没有留言，来做第一个。';
+        listEl.appendChild(e);
+        return;
+      }
+
+      var count = document.createElement('div');
+      count.className = 'gb-count';
+      count.textContent = '共 ' + items.length + ' 条留言';
+      listEl.appendChild(count);
+
+      items.slice().reverse().forEach(function (it) {
+        var wrap = document.createElement('div');
+        wrap.className = 'gb-item';
+
+        var meta = document.createElement('div');
+        meta.className = 'gb-meta';
+
+        var n = document.createElement('span');
+        n.className = 'gb-name';
+        n.textContent = it.name;
+
+        var t = document.createElement('span');
+        t.className = 'gb-time';
+        t.textContent = fmtTime(it.ts);
+
+        meta.appendChild(n);
+        meta.appendChild(t);
+
+        var b = document.createElement('div');
+        b.className = 'gb-body';
+        b.textContent = it.text;
+
+        wrap.appendChild(meta);
+        wrap.appendChild(b);
+        listEl.appendChild(wrap);
+      });
+    }
+
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var text = textEl.value.trim();
+      if (!text) { textEl.focus(); return; }
+      var name = nameEl.value.trim().slice(0, 20) || '匿名';
+
+      var items = load();
+      items.push({ name: name, text: text.slice(0, 300), ts: Date.now() });
+      save(items);
+
+      textEl.value = '';
+      render();
+    });
+
+    render();
   })();
 </script>
 </body>
