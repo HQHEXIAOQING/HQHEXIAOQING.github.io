@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- ↓ 改这里：浏览器标签上的标题 -->
+<title>文档标题 · HeXiaoQing</title>
+<meta name="description" content="项目文档">
+<meta name="theme-color" content="#0b0c0f">
+<style>
+  :root{
+    --bg:#0b0c0f;--text:#e6e9ef;--dim:#8a93a3;--line:rgba(255,255,255,.10);--accent:#6ea8fe;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+    line-height:1.85;-webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .page{max-width:700px;margin:0 auto;padding:0 24px}
+
+  header{border-bottom:1px solid var(--line)}
+  .bar{display:flex;align-items:center;justify-content:space-between;padding:18px 0;font-size:13.5px;color:var(--dim)}
+  .bar a{color:var(--dim)}
+  .bar a:hover{color:var(--text);text-decoration:none}
+
+  article{padding:56px 0 40px}
+  .meta{font-size:12.5px;color:var(--dim);letter-spacing:.05em;margin-bottom:14px}
+  h1{
+    font-family:Georgia,"Times New Roman","Songti SC","Noto Serif SC",serif;
+    font-size:clamp(1.7rem,4.6vw,2.4rem);font-weight:400;line-height:1.3;
+    letter-spacing:-.01em;margin-bottom:28px;
+  }
+  h2{font-size:1.15rem;font-weight:650;margin:38px 0 12px;letter-spacing:-.005em}
+  h3{font-size:1rem;font-weight:600;margin:26px 0 8px;color:#cdd6e3}
+  p{color:#c3cbd8;margin-bottom:14px}
+  ul,ol{margin:0 0 14px 22px;color:#c3cbd8}
+  li{margin-bottom:6px}
+  code{
+    font-family:ui-monospace,SFMono-Regular,Consolas,"Cascadia Code",monospace;
+    font-size:.88em;background:rgba(255,255,255,.07);padding:2px 5px;border-radius:4px;color:#dbe4f0;
+  }
+  pre{
+    background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:9px;
+    padding:16px;overflow-x:auto;margin:0 0 18px;
+  }
+  pre code{background:none;padding:0;font-size:13px;line-height:1.7;color:#cbd5e4}
+  blockquote{
+    border-left:2px solid var(--line);padding-left:14px;color:var(--dim);
+    font-size:14px;margin:0 0 16px;
+  }
+  hr{border:none;border-top:1px solid var(--line);margin:34px 0}
+  img{max-width:100%;border-radius:9px;border:1px solid var(--line);margin:6px 0 18px}
+  table{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:18px}
+  th,td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left}
+  th{color:var(--dim);font-weight:600;font-size:12.5px;letter-spacing:.04em}
+
+  footer{border-top:1px solid var(--line);padding:22px 0 44px;font-size:12.5px;color:var(--dim)}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <div class="bar">
+      <a href="../index.html#docs">← 返回文档列表</a>
+      <a href="../index.html">HeXiaoQing</a>
+    </div>
+  </header>
+
+  <article>
+    <!-- ↓ 改这里：日期 + 项目名 -->
+    <div class="meta">2026.12.29 · 项目名</div>
+
+    <!-- ↓ 改这里：文档标题 -->
+    <h1>文档标题</h1>
+
+    <!-- ↓ 改这里：正文开始 -->
+    <p>这是一份文档页模板。复制本文件、改名，把下面的内容替换成你自己的就行。</p>
+
+    <h2>这是什么</h2>
+    <p>一句话说明这个项目解决什么问题、做成了什么。读者通常只看这一段就决定要不要往下读。</p>
+
+    <h2>结构 / 用法</h2>
+    <ul>
+      <li>要点一</li>
+      <li>要点二</li>
+      <li>要点三</li>
+    </ul>
+
+    <h2>代码示例</h2>
+    <pre><code>// 这一段展示代码块的样式
+void AMyActor::BeginPlay()
+{
+    Super::BeginPlay();
+}</code></pre>
+
+    <h2>注意事项</h2>
+    <blockquote>需要提醒别人的坑、限制条件、已知问题，写在这里。</blockquote>
+
+    <hr>
+    <p>写完了记得回到 <code>index.html</code>，在 <code>DOCS</code> 数组里加一条索引，这个页面才能在列表里被搜到。</p>
+    <!-- ↑ 正文结束 -->
+  </article>
+
+  <footer>
+    <a href="../index.html#docs">← 所有文档</a> · © HeXiaoQing
+  </footer>
+
+</div>
+</body>
+</html>
